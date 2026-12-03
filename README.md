@@ -136,10 +136,10 @@ var invitationData = {
   musicFallback:"assets/wedding.mp3",
   musicTitle:"Ludovico Einaudi — Una Mattina",
 
-  storyPhoto:{ src:"assets/photos/tea-1280.jpg", small:"assets/photos/tea-960.jpg" },
+  storyPhoto:{ src:"assets/photos/portrait-1280.jpg", small:"assets/photos/portrait-960.jpg" },
   gallery:[
     { src:"assets/photos/walk-1280.jpg",     small:"assets/photos/walk-640.jpg" },
-    { src:"assets/photos/portrait-1280.jpg", small:"assets/photos/portrait-640.jpg" },
+    { src:"assets/photos/tea-1280.jpg",      small:"assets/photos/tea-640.jpg" },
     { src:"assets/photos/pillar-1280.jpg",   small:"assets/photos/pillar-640.jpg" },
     { src:"assets/photos/river-1280.jpg",    small:"assets/photos/river-640.jpg" }
   ],
