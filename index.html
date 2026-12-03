@@ -56,6 +56,8 @@
   --sans:'Jost','Helvetica Neue',Arial,sans-serif;
   --script:'Great Vibes','Cormorant',cursive;
   --out:cubic-bezier(.16,1,.3,1);
+  /* стрельчатая арка для кадра 2:3 — то же правило, что у арки на главном экране */
+  --arch-clip:polygon(0.00% 100.00%,0.00% 38.30%,0.08% 36.32%,0.30% 34.35%,0.68% 32.39%,1.21% 30.44%,1.89% 28.51%,2.71% 26.61%,3.68% 24.74%,4.79% 22.91%,6.04% 21.12%,7.43% 19.37%,8.94% 17.67%,10.59% 16.02%,12.36% 14.44%,14.25% 12.91%,16.26% 11.45%,18.37% 10.06%,20.59% 8.75%,22.90% 7.51%,25.31% 6.36%,27.80% 5.29%,30.37% 4.30%,33.02% 3.40%,35.73% 2.60%,38.49% 1.88%,41.31% 1.27%,44.17% 0.75%,47.07% 0.32%,50.00% 0.00%,52.93% 0.32%,55.83% 0.75%,58.69% 1.27%,61.51% 1.88%,64.27% 2.60%,66.98% 3.40%,69.63% 4.30%,72.20% 5.29%,74.69% 6.36%,77.10% 7.51%,79.41% 8.75%,81.63% 10.06%,83.74% 11.45%,85.75% 12.91%,87.64% 14.44%,89.41% 16.02%,91.06% 17.67%,92.57% 19.37%,93.96% 21.12%,95.21% 22.91%,96.32% 24.74%,97.29% 26.61%,98.11% 28.51%,98.79% 30.44%,99.32% 32.39%,99.70% 34.35%,99.92% 36.32%,100.00% 38.30%,100.00% 100.00%);
   --inout:cubic-bezier(.65,0,.35,1);
   --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme:light;
@@ -532,9 +534,32 @@ img{max-width:100%; display:block;}
   mask-image:radial-gradient(ellipse 70% 60% at 50% 50%, transparent 30%, #000 100%);}
 
 .manifesto{--above:#efe6d4; padding:clamp(150px,30vw,280px) 22px clamp(110px,17vw,190px); text-align:center;}
-.mf-inner{position:relative; z-index:1;}
-.mf-star{display:block; width:36px; height:36px; margin:0 auto 34px; color:var(--gold-hi);}
+.mf-grid{position:relative; z-index:1; display:grid; justify-items:center; max-width:1080px; margin:0 auto;}
+.mf-text{display:contents;}
+.mf-star{order:1; display:block; width:36px; height:36px; margin:0 auto 34px; color:var(--gold-hi);}
 .mf-lines{font-family:var(--serif); font-weight:300; font-size:clamp(42px,11vw,86px); line-height:1.08; letter-spacing:-.006em;}
+.mf-a{order:2;} .mf-b{order:4;}
+.mf-photo{order:3; position:relative; width:min(80vw,360px); margin:clamp(46px,11vw,64px) auto clamp(40px,10vw,58px); cursor:zoom-in; -webkit-tap-highlight-color:transparent;}
+/* тёплое свечение за аркой */
+.mf-photo::before{
+  content:""; position:absolute; inset:-16% -34%; z-index:-1; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(233,212,160,.20), rgba(233,212,160,.06) 55%, transparent);
+  opacity:0; transition:opacity 2.4s ease .3s;
+}
+.mf-photo.in::before{opacity:1;}
+.mf-photo .ph-line .o{stroke-width:.7;}
+.mf-photo .ph-line .i{stroke-width:.5;}
+@media (min-width:900px){
+  /* текст слева, фото в арке справа */
+  .has-photo .mf-grid{
+    grid-template-columns:minmax(0,1fr) minmax(0,460px); column-gap:clamp(60px,8vw,110px);
+    align-items:center; justify-items:start; text-align:left; padding:0 clamp(24px,4vw,48px);
+  }
+  .has-photo .mf-text{display:block; order:1;}
+  .has-photo .mf-photo{order:2; width:100%; margin:0;}
+  .has-photo .mf-star{margin:0 0 34px;}
+  .has-photo .mf-lines{font-size:clamp(54px,5.6vw,80px);}
+}
 .ml{display:block;}
 .ml.em{font-style:italic; margin-top:.16em;}
 .ml.em .wi{
@@ -672,22 +697,64 @@ img{max-width:100%; display:block;}
 /* =====================================================================
    ГАЛЕРЕЯ (появляется, когда есть фотографии)
    ===================================================================== */
-.gallery{background:var(--paper); padding:clamp(100px,15vw,150px) 0; text-align:center;}
+.gallery{background:var(--paper); padding:clamp(100px,15vw,150px) 0 clamp(110px,16vw,160px); text-align:center;}
+/* ниши-арки в шахматном ритме, как аркада медресе: 2 колонки на телефоне,
+   до 4 на компьютере; каждая вторая колонка опущена */
 .g-track{
-  display:grid; grid-auto-flow:column; grid-auto-columns:min(72vw,330px); gap:14px;
-  overflow-x:auto; scroll-snap-type:x mandatory; padding:10px 14vw 20px; margin-top:40px;
-  scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  --cols:2; --lift:clamp(34px,11vw,56px);
+  display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+  column-gap:clamp(14px,4vw,28px); row-gap:clamp(26px,7vw,40px);
+  max-width:1080px; margin:clamp(42px,8vw,64px) auto 0; padding:0 clamp(18px,5vw,40px) var(--lift);
 }
-.g-track::-webkit-scrollbar{display:none;}
-.g-item{
-  position:relative; aspect-ratio:3/4; overflow:hidden; scroll-snap-align:center; cursor:zoom-in;
-  border-radius:9999px 9999px 0 0; background:var(--sand); transform:translateZ(0);
+.g-track.one{--cols:1; max-width:400px;}
+.g-item{position:relative; cursor:zoom-in; -webkit-tap-highlight-color:transparent;}
+.g-item:focus-visible{outline:none;}
+.g-item:focus-visible .ph-line .o{stroke:var(--gold-lo); stroke-width:2.2;}
+.g-item[data-c2="1"] .g-in{transform:translate3d(0,var(--lift),0);}
+.g-item .ph{transition:transform .9s var(--out);}
+.g-item .ph-veil{--veil:var(--sand);}
+.g-item .ph-line .o{stroke-width:1.25;}
+.g-item .ph-line .i{stroke-width:.9;}
+@media (hover:hover){
+  .g-item:hover .ph{transform:translate3d(0,-8px,0);}
+  .g-item:hover .ph-frame img{transform:scale(1.06);}
 }
-.g-item img{width:100%; height:100%; object-fit:cover; transition:transform 1.4s var(--out);}
-.g-item:hover img{transform:scale(1.05);}
 @media (min-width:900px){
-  .g-track{grid-auto-flow:row; grid-template-columns:repeat(3,1fr); overflow:visible; max-width:1040px; margin:56px auto 0; padding:0 20px; gap:22px;}
+  .g-track{--cols:var(--cols-d,3); --lift:80px;}
+  .g-item[data-c2="1"] .g-in{transform:none;}
+  .g-item[data-cd="1"] .g-in{transform:translate3d(0,var(--lift),0);}
+  .g-item .ph-line .o{stroke-width:1;}
 }
+
+/* кадр-арка: фото раскрывается из-под шторки, золотой контур рисуется линией */
+.ph{position:relative; aspect-ratio:2/3;}
+.ph-frame{
+  position:absolute; inset:0; overflow:hidden; background:#1b3326;
+  -webkit-clip-path:var(--arch-clip); clip-path:var(--arch-clip); transform:translateZ(0);
+}
+.ph-par{position:absolute; left:0; right:0; top:-7%; bottom:-7%;}
+.ph-frame img{
+  width:100%; height:100%; object-fit:cover; scale:1.2;
+  transition:scale 2.8s var(--out) calc(var(--d,0s) + .1s), transform 1.3s var(--out);
+}
+.in .ph-frame img{scale:1;}
+.ph-veil{
+  position:absolute; inset:-1px; background:var(--veil,#13271c);
+  transition:transform 1.6s var(--inout) calc(var(--d,0s) + .15s);
+}
+.in .ph-veil{transform:translate3d(0,-101%,0);}
+.ph-gleam{
+  position:absolute; top:0; bottom:0; left:0; width:60%; pointer-events:none;
+  background:linear-gradient(100deg, rgba(255,238,196,0) 18%, rgba(255,238,196,.26) 50%, rgba(255,238,196,0) 82%);
+  transform:translate3d(-120%,0,0);
+}
+.in .ph-gleam{animation:phGleam 2s var(--inout) 1.9s both;}
+@keyframes phGleam{from{transform:translate3d(-120%,0,0);} to{transform:translate3d(240%,0,0);}}
+.ph-line{position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none;}
+.ph-line path{fill:none; stroke-dasharray:1; stroke-dashoffset:1; stroke-linejoin:round;}
+.ph-line .o{stroke:url(#goldLine); transition:stroke-dashoffset 2.6s var(--inout) var(--d,0s);}
+.ph-line .i{stroke:rgba(255,248,232,.55); transition:stroke-dashoffset 2.8s var(--inout) calc(var(--d,0s) + .5s);}
+.in .ph-line path{stroke-dashoffset:0;}
 
 /* =====================================================================
    ПОДЕЛИТЬСЯ
@@ -758,10 +825,20 @@ img{max-width:100%; display:block;}
 
 .lightbox{
   position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; padding:24px;
-  background:rgba(10,18,13,.95); opacity:0; pointer-events:none; transition:opacity .35s ease;
+  background:rgba(10,18,13,.95); opacity:0; pointer-events:none; visibility:hidden;
+  transition:opacity .35s ease, visibility 0s linear .35s;
 }
-.lightbox.open{opacity:1; pointer-events:auto;}
-.lightbox img{max-width:100%; max-height:86vh; object-fit:contain; box-shadow:0 24px 70px rgba(0,0,0,.55);}
+.lightbox.open{opacity:1; pointer-events:auto; visibility:visible; transition:opacity .35s ease;}
+.lightbox img{
+  max-width:min(100%,1100px); max-height:82vh; max-height:82svh; object-fit:contain; box-shadow:0 24px 70px rgba(0,0,0,.55);
+  transition:opacity .45s ease, transform .8s var(--out);
+}
+.lightbox img.swap{opacity:0; transform:scale(.965);}
+.lb-count{
+  position:absolute; left:0; right:0; bottom:max(16px, env(safe-area-inset-bottom)); text-align:center; pointer-events:none;
+  font-size:11px; letter-spacing:.34em; padding-left:.34em; color:rgba(251,248,241,.7); font-variant-numeric:tabular-nums;
+}
+.lightbox.single .lb-nav, .lightbox.single .lb-count{display:none;}
 .lb-close{position:absolute; top:12px; right:16px; color:var(--ivory); font-size:32px; line-height:1; padding:8px; opacity:.8;}
 .lb-nav{position:absolute; top:50%; transform:translateY(-50%); color:var(--ivory); font-size:34px; padding:16px 18px; opacity:.7;}
 .lb-prev{left:0;} .lb-next{right:0;}
@@ -796,6 +873,8 @@ img{max-width:100%; display:block;}
     .hero-stage{animation:heroAway linear both; animation-timeline:view(); animation-range:exit 0% exit 100%;}
     @keyframes heroAway{to{transform:translate3d(0,14%,0) scale(.965); opacity:.2;}}
     .date-big .day{animation:dayDrift linear both; animation-timeline:view(); animation-range:cover 0% cover 100%;}
+    .mf-photo .ph-par{animation:phDrift linear both; animation-timeline:view(); animation-range:cover 0% cover 100%;}
+    @keyframes phDrift{from{transform:translate3d(0,-5%,0);} to{transform:translate3d(0,5%,0);}}
     @keyframes dayDrift{from{transform:translate3d(0,12%,0);} to{transform:translate3d(0,-12%,0);}}
   }
 }
@@ -811,9 +890,11 @@ img{max-width:100%; display:block;}
   }
   .rv,.h-el,.hero-names .amp,.arch-star{opacity:1!important; transform:none!important;}
   .ch,.wi{transform:none!important;}
-  .arch-line,.branch .d,.cal-ring path{stroke-dashoffset:0!important;}
+  .arch-line,.branch .d,.cal-ring path,.ph-line path{stroke-dashoffset:0!important;}
   .arch-fill{opacity:1!important;}
   .hero-branch{animation:none!important;}
+  .ph-veil,.ph-gleam{display:none!important;}
+  .ph-frame img{scale:1!important;}
   #opening{transition-duration:.5s!important;}
 }
 </style>
@@ -1073,13 +1154,19 @@ img{max-width:100%; display:block;}
   </svg>
   <svg class="lattice-bg" aria-hidden="true"><rect width="100%" height="100%" fill="url(#girih-m)"/></svg>
   <div class="dust" data-dust="16" aria-hidden="true"></div>
-  <div class="mf-inner">
-    <svg class="mf-star rv" viewBox="-16 -16 32 32" aria-hidden="true"><use href="#star8" x="-16" y="-16" width="32" height="32"/></svg>
-    <p class="mf-lines">
-      <span class="ml" data-words>Два сердца.</span>
-      <span class="ml" data-words data-wo="2">Одна история.</span>
-      <span class="ml em" data-words data-wo="4">И целая жизнь впереди.</span>
-    </p>
+  <div class="mf-grid">
+    <!-- главное фото: подставляется из invitationData.storyPhoto -->
+    <figure class="mf-photo rv" id="story-photo" hidden></figure>
+    <div class="mf-text">
+      <svg class="mf-star rv" viewBox="-16 -16 32 32" aria-hidden="true"><use href="#star8" x="-16" y="-16" width="32" height="32"/></svg>
+      <p class="mf-lines mf-a">
+        <span class="ml" data-words>Два сердца.</span>
+        <span class="ml" data-words data-wo="2">Одна история.</span>
+      </p>
+      <p class="mf-lines mf-b">
+        <span class="ml em" data-words data-wo="4">И целая жизнь впереди.</span>
+      </p>
+    </div>
   </div>
 </section>
 
@@ -1214,6 +1301,7 @@ img{max-width:100%; display:block;}
   <button class="lb-nav lb-prev" id="lb-prev" type="button" aria-label="Предыдущее фото">&#8249;</button>
   <img id="lb-img" alt="">
   <button class="lb-nav lb-next" id="lb-next" type="button" aria-label="Следующее фото">&#8250;</button>
+  <p class="lb-count" id="lb-count" aria-live="polite"></p>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1236,7 +1324,17 @@ img{max-width:100%; display:block;}
     musicFallback:"assets/wedding.mp3",
     musicTitle:"Ludovico Einaudi — Una Mattina",
 
-    gallery:[],                // ["assets/photo1.jpg", ...] — пока пусто, секция скрыта
+    /* Фотографии. src — большая версия для просмотра во весь экран,
+       small — облегчённая для страницы. Можно указать и просто путь строкой.
+       storyPhoto — главное фото в «Два сердца»; пусто — секция остаётся текстом.
+       gallery — пустой массив, и галерея скрыта. */
+    storyPhoto:{ src:"assets/photos/story-1280.jpg", small:"assets/photos/story-960.jpg" },
+    gallery:[
+      { src:"assets/photos/walk-1280.jpg",     small:"assets/photos/walk-640.jpg" },
+      { src:"assets/photos/portrait-1280.jpg", small:"assets/photos/portrait-640.jpg" },
+      { src:"assets/photos/pillar-1280.jpg",   small:"assets/photos/pillar-640.jpg" },
+      { src:"assets/photos/river-1280.jpg",    small:"assets/photos/river-640.jpg" }
+    ],
     schedule:[                 // один пункт — строка в «Месте», больше — отдельная секция
       { time:"18:00", title:"Торжественный вечер", description:"" }
     ]
@@ -1620,40 +1718,109 @@ img{max-width:100%; display:block;}
     factProg.hidden = true;
   }
 
-  /* ---------------- галерея ---------------- */
-  var gal = invitationData.gallery || [];
+  /* ---------------- фотографии: главное (в «Два сердца») и галерея ----------------
+     Каждое фото — в стрельчатой арке: шторка поднимается, кадр «приближается»,
+     золотой контур рисуется линией. Контуры — для кадра 2:3 (viewBox 200×300). */
+  var ARCH_OUT = 'M-7 307V115.93A124.12 124.12 0 0 1 100 -7A124.12 124.12 0 0 1 207 115.93V307Z';
+  var ARCH_IN  = 'M7 293V113.85A107.88 107.88 0 0 1 100 7A107.88 107.88 0 0 1 193 113.85V293Z';
+  function photoOf(p){ return typeof p === 'string' ? { src:p, small:p } : { src:p.src, small:p.small || p.src }; }
+  var coupleAlt = invitationData.groom + ' и ' + invitationData.bride;
+  var story = invitationData.storyPhoto ? photoOf(invitationData.storyPhoto) : null;
+  var gal = (invitationData.gallery || []).map(photoOf);
+  var allPhotos = (story ? [story] : []).concat(gal);
+
+  function archPhoto(p, extra){
+    var el = doc.createElement('div');
+    el.className = 'ph';
+    el.innerHTML =
+      '<div class="ph-frame">' +
+        '<div class="ph-par"><img src="' + esc(p.small) + '" alt="" loading="lazy" decoding="async"></div>' +
+        '<span class="ph-veil"></span>' + (extra || '') +
+      '</div>' +
+      '<svg class="ph-line" viewBox="0 0 200 300" aria-hidden="true">' +
+        '<path class="o" pathLength="1" d="' + ARCH_OUT + '"/>' +
+        '<path class="i" pathLength="1" d="' + ARCH_IN + '"/>' +
+      '</svg>';
+    return el;
+  }
+  function asPhotoButton(el, label, idx){
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', label);
+    el.addEventListener('click', function(){ openLightbox(idx); });
+    el.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openLightbox(idx); }
+    });
+  }
+
+  if (story){
+    var storyEl = $('#story-photo');
+    storyEl.appendChild(archPhoto(story, '<span class="ph-gleam"></span>'));
+    storyEl.hidden = false;
+    $('#story').classList.add('has-photo');
+    asPhotoButton(storyEl, coupleAlt + ' — открыть фотографию', 0);
+  }
+
   if (gal.length){
     $('#gallery').hidden = false;
-    var track = $('#gallery-grid');
-    gal.forEach(function(src, i){
+    var track = $('#gallery-grid'), nG = gal.length;
+    var colsD = nG <= 4 ? nG : (nG % 4 === 0 ? 4 : 3);
+    track.style.setProperty('--cols-d', colsD);
+    if (nG === 1) track.classList.add('one');
+    gal.forEach(function(p, i){
       var item = doc.createElement('div');
       item.className = 'g-item rv';
-      item.style.setProperty('--d', (i % 3) * .08 + 's');
-      item.tabIndex = 0;
-      item.setAttribute('role', 'button');
-      item.setAttribute('aria-label', 'Открыть фотографию ' + (i + 1));
-      var img = doc.createElement('img');
-      img.src = src; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
-      item.appendChild(img);
-      item.addEventListener('click', function(){ openLightbox(i); });
-      item.addEventListener('keydown', function(e){
-        if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openLightbox(i); }
-      });
+      item.style.setProperty('--d', (i % colsD) * .14 + 's');
+      item.setAttribute('data-c2', nG > 1 ? i % 2 : 0);
+      item.setAttribute('data-cd', (i % colsD) % 2);
+      var inner = doc.createElement('div');
+      inner.className = 'g-in';
+      inner.appendChild(archPhoto(p));
+      item.appendChild(inner);
+      asPhotoButton(item, 'Открыть фотографию ' + (i + 1 + (story ? 1 : 0)), i + (story ? 1 : 0));
       track.appendChild(item);
     });
   }
-  var lb = $('#lightbox'), lbImg = $('#lb-img'), lbIndex = 0;
+
+  /* просмотр во весь экран: стрелки, Esc, свайп; соседние фото грузятся заранее */
+  var lb = $('#lightbox'), lbImg = $('#lb-img'), lbCount = $('#lb-count'), lbIndex = 0, lbTok = 0, lbReturn = null;
+  var mainEl = $('#main');
+  lbImg.alt = coupleAlt;
+  if (allPhotos.length < 2) lb.classList.add('single');
+  function lbPreload(i){
+    var n = allPhotos.length;
+    [1, -1].forEach(function(d){ var im = new Image(); im.src = allPhotos[(i + d + n) % n].src; });
+  }
+  function lbShow(i, first){
+    var n = allPhotos.length, tok = ++lbTok;
+    lbIndex = (i + n) % n;
+    lbCount.textContent = (lbIndex + 1) + ' / ' + n;
+    var src = allPhotos[lbIndex].src;
+    var reveal = function(){
+      if (tok !== lbTok) return;
+      var p = lbImg.decode ? lbImg.decode() : Promise.resolve();
+      p.catch(function(){}).then(function(){ if (tok === lbTok) lbImg.classList.remove('swap'); });
+    };
+    lbImg.classList.add('swap');
+    if (first){ lbImg.src = src; reveal(); }
+    else setTimeout(function(){ if (tok !== lbTok) return; lbImg.src = src; reveal(); }, 230);
+    lbPreload(lbIndex);
+  }
   function openLightbox(i){
-    if (!gal.length) return;
-    lbIndex = i; lbImg.src = gal[i];
+    if (!allPhotos.length) return;
+    lbReturn = doc.activeElement;
+    lbShow(i, true);
     lb.classList.add('open'); body.style.overflow = 'hidden';
+    mainEl.inert = true;
+    $('#lb-close').focus({ preventScroll:true });
   }
-  function closeLightbox(){ lb.classList.remove('open'); body.style.overflow = ''; }
-  function stepLightbox(dir){
-    if (!gal.length) return;
-    lbIndex = (lbIndex + dir + gal.length) % gal.length;
-    lbImg.src = gal[lbIndex];
+  function closeLightbox(){
+    if (!lb.classList.contains('open')) return;
+    lb.classList.remove('open'); body.style.overflow = '';
+    mainEl.inert = false;
+    if (lbReturn && lbReturn.focus) lbReturn.focus({ preventScroll:true });
   }
+  function stepLightbox(dir){ if (allPhotos.length > 1) lbShow(lbIndex + dir); }
   $('#lb-close').addEventListener('click', closeLightbox);
   $('#lb-prev').addEventListener('click', function(){ stepLightbox(-1); });
   $('#lb-next').addEventListener('click', function(){ stepLightbox(1); });
@@ -1664,6 +1831,18 @@ img{max-width:100%; display:block;}
     if (e.key === 'ArrowLeft') stepLightbox(-1);
     if (e.key === 'ArrowRight') stepLightbox(1);
   });
+  var tX = null, tY = 0;
+  lb.addEventListener('touchstart', function(e){
+    if (e.touches.length !== 1){ tX = null; return; }
+    tX = e.touches[0].clientX; tY = e.touches[0].clientY;
+  }, { passive:true });
+  lb.addEventListener('touchend', function(e){
+    if (tX === null) return;
+    var t = e.changedTouches[0], dx = t.clientX - tX, dy = t.clientY - tY;
+    tX = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) stepLightbox(dx < 0 ? 1 : -1);
+    else if (dy > 90 && dy > Math.abs(dx) * 1.5) closeLightbox();   // смахнуть вниз — закрыть
+  }, { passive:true });
 
   /* ---------------- поделиться ---------------- */
   var shareText = invitationData.groom + ' и ' + invitationData.bride +
